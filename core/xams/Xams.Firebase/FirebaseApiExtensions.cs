@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.IdentityModel.Tokens;
+using System.Net.Http;
 
 namespace Xams.Firebase;
 
@@ -141,5 +142,82 @@ public static class FirebaseApiExtensions
             ValidateLifetime = true,
             ClockSkew = TimeSpan.Zero,
         };
+    }
+
+    /// <summary>
+    /// Adds Firebase Auth proxy middleware to forward /__/auth/* requests to Firebase servers.
+    /// This implements Option 3 from Firebase redirect best practices to avoid cross-origin storage issues.
+    /// </summary>
+    /// <param name="app">The application builder</param>
+    /// <param name="firebaseProjectId">The Firebase project ID (e.g., "viffy-dev", "viffy-prod")</param>
+    /// <returns>The application builder for chaining</returns>
+    public static IApplicationBuilder AddFirebaseAuthProxy(this IApplicationBuilder app, string firebaseProjectId)
+    {
+        app.Use(async (context, next) =>
+        {
+            var path = context.Request.Path.Value;
+
+            // Check if this is a Firebase auth handler request
+            // Exclude /__/auth/action as it's a frontend page served from wwwroot
+            if (path != null &&
+                path.StartsWith("/__/auth", StringComparison.OrdinalIgnoreCase) &&
+                !path.StartsWith("/__/auth/action", StringComparison.OrdinalIgnoreCase))
+            {
+                var firebaseUrl = $"https://{firebaseProjectId}.firebaseapp.com{path}{context.Request.QueryString}";
+
+                using var httpClient = new HttpClient();
+                var proxyRequest = new HttpRequestMessage
+                {
+                    Method = new HttpMethod(context.Request.Method),
+                    RequestUri = new Uri(firebaseUrl)
+                };
+
+                // Copy headers (excluding Host)
+                foreach (var header in context.Request.Headers)
+                {
+                    if (!header.Key.Equals("Host", StringComparison.OrdinalIgnoreCase))
+                    {
+                        proxyRequest.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray());
+                    }
+                }
+
+                // Copy body for POST requests
+                if (context.Request.Method.Equals("POST", StringComparison.OrdinalIgnoreCase) && context.Request.ContentLength > 0)
+                {
+                    var bodyStream = new MemoryStream();
+                    await context.Request.Body.CopyToAsync(bodyStream);
+                    bodyStream.Position = 0;
+                    proxyRequest.Content = new StreamContent(bodyStream);
+
+                    if (context.Request.ContentType != null)
+                    {
+                        proxyRequest.Content.Headers.TryAddWithoutValidation("Content-Type", context.Request.ContentType);
+                    }
+                }
+
+                // Send request to Firebase
+                var response = await httpClient.SendAsync(proxyRequest);
+
+                // Copy response status and headers
+                context.Response.StatusCode = (int)response.StatusCode;
+                foreach (var header in response.Headers)
+                {
+                    context.Response.Headers[header.Key] = header.Value.ToArray();
+                }
+                foreach (var header in response.Content.Headers)
+                {
+                    context.Response.Headers[header.Key] = header.Value.ToArray();
+                }
+
+                // Copy response body
+                await response.Content.CopyToAsync(context.Response.Body);
+
+                return;
+            }
+
+            await next();
+        });
+
+        return app;
     }
 }

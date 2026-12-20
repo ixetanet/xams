@@ -8,6 +8,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Xams.Console", "Xams.Consol
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Xams.Firebase", "Xams.Firebase\Xams.Firebase.csproj", "{9F40EADF-293D-452D-8C9C-36E3697819C9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Xams.Core.Tests", "Xams.Core.Tests\Xams.Core.Tests.csproj", "{5DD971E8-D0BC-4BE1-BE0A-64B36BE1C0EF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Xams.Docs", "Xams.Docs\Xams.Docs.csproj", "{AABD4444-7A4D-46B7-9C6E-37E99914AE27}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +34,13 @@ Global
 		{9F40EADF-293D-452D-8C9C-36E3697819C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9F40EADF-293D-452D-8C9C-36E3697819C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9F40EADF-293D-452D-8C9C-36E3697819C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5DD971E8-D0BC-4BE1-BE0A-64B36BE1C0EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5DD971E8-D0BC-4BE1-BE0A-64B36BE1C0EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5DD971E8-D0BC-4BE1-BE0A-64B36BE1C0EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5DD971E8-D0BC-4BE1-BE0A-64B36BE1C0EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AABD4444-7A4D-46B7-9C6E-37E99914AE27}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AABD4444-7A4D-46B7-9C6E-37E99914AE27}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AABD4444-7A4D-46B7-9C6E-37E99914AE27}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AABD4444-7A4D-46B7-9C6E-37E99914AE27}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
